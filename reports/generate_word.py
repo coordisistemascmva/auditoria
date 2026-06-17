@@ -11,6 +11,15 @@ try:
     DOCX_OK = True
 except ImportError:
     DOCX_OK = False
+    # Clases de reemplazo para que el módulo cargue aunque python-docx no esté instalado
+    class RGBColor:
+        def __init__(self, *args): pass
+    class Pt:
+        def __init__(self, *args): pass
+    class Cm:
+        def __init__(self, *args): pass
+    class Inches:
+        def __init__(self, *args): pass
 
 
 NORMATIVA = {
