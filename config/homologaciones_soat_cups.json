@@ -1,0 +1,37 @@
+{
+  "homologaciones": [
+    {"soat": "39145", "cups": "890701", "descripcion": "Consulta medica de urgencias", "grupo": "consultas"},
+    {"soat": "39140", "cups": "890701", "descripcion": "Consulta medica general", "grupo": "consultas"},
+    {"soat": "13001", "cups": "890301", "descripcion": "Consulta medicina especializada", "grupo": "consultas"},
+    {"soat": "13002", "cups": "890302", "descripcion": "Consulta odontologia especializada", "grupo": "consultas"},
+    {"soat": "21102", "cups": "873312", "descripcion": "Radiografia femur AP y lateral", "grupo": "imagenologia"},
+    {"soat": "21100", "cups": "873311", "descripcion": "Radiografia femur AP", "grupo": "imagenologia"},
+    {"soat": "21200", "cups": "873401", "descripcion": "Radiografia tibia y perone", "grupo": "imagenologia"},
+    {"soat": "21201", "cups": "873411", "descripcion": "Radiografia tibia y perone AP y lateral", "grupo": "imagenologia"},
+    {"soat": "21300", "cups": "873212", "descripcion": "Radiografia columna", "grupo": "imagenologia"},
+    {"soat": "79200", "cups": "790001", "descripcion": "Derechos de sala cirugia", "grupo": "sala"},
+    {"soat": "79300", "cups": "790002", "descripcion": "Derechos de sala emergencias", "grupo": "sala"},
+    {"soat": "01001", "cups": "890201", "descripcion": "Hospitalizacion dia cama basica", "grupo": "hospitalizacion"},
+    {"soat": "01002", "cups": "890202", "descripcion": "Hospitalizacion dia UCI", "grupo": "hospitalizacion"},
+    {"soat": "27001", "cups": "790601", "descripcion": "Anestesia general", "grupo": "anestesia"},
+    {"soat": "27002", "cups": "790602", "descripcion": "Anestesia raquidea", "grupo": "anestesia"},
+    {"soat": "27003", "cups": "790603", "descripcion": "Anestesia peridural", "grupo": "anestesia"},
+    {"soat": "54001", "cups": "810002", "descripcion": "Reduccion abierta fractura diafisis femur", "grupo": "cirugia"},
+    {"soat": "54002", "cups": "810003", "descripcion": "Reduccion cerrada fractura diafisis femur", "grupo": "cirugia"},
+    {"soat": "55001", "cups": "811001", "descripcion": "Reduccion abierta fractura tibia", "grupo": "cirugia"},
+    {"soat": "55002", "cups": "811002", "descripcion": "Reduccion cerrada fractura tibia", "grupo": "cirugia"},
+    {"soat": "58001", "cups": "812101", "descripcion": "Aplicacion tutor externo miembro inferior", "grupo": "cirugia"},
+    {"soat": "58002", "cups": "812102", "descripcion": "Aplicacion fijador externo", "grupo": "cirugia"},
+    {"soat": "60001", "cups": "870001", "descripcion": "Desbridamiento herida", "grupo": "cirugia"},
+    {"soat": "60002", "cups": "870002", "descripcion": "Desbridamiento herida extensa", "grupo": "cirugia"},
+    {"soat": "63001", "cups": "873001", "descripcion": "Colgajo cutaneo", "grupo": "cirugia"}
+  ],
+  "grupos_quirurgicos": {
+    "fractura_femur": ["54001", "54002", "54003", "54004"],
+    "fractura_tibia_perone": ["55001", "55002", "55003"],
+    "fijacion_externa": ["58001", "58002", "58003"],
+    "desbridamiento": ["60001", "60002"],
+    "colgajo": ["63001", "63002"],
+    "tutor_externo": ["58001", "58002"]
+  }
+}

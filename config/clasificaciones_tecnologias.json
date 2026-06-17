@@ -1,0 +1,65 @@
+{
+  "tipos_ser": {
+    "1": "Medicamentos",
+    "2": "Procedimientos y servicios",
+    "5": "Suministros o dispositivos no implantables",
+    "6": "Otros elementos especiales segun ADRES",
+    "7": "Material de osteosintesis / fijacion externa / implantes ortopedicos"
+  },
+  "clasificacion_dispositivos": {
+    "medicamento": ["tableta", "capsula", "ampolla", "solucion", "suspension", "jarabe", "crema", "ungüento", "gel", "parche", "supositorio", "inyectable"],
+    "dispositivo_no_implantable": [
+      "jeringa", "aguja", "angiocath", "cateter", "sonda", "canula", "mascarilla",
+      "equipo macrogoteo", "equipo microgoteo", "equipo venoclisis", "llave tres vias",
+      "guante", "gasa", "aposito", "tegaderm", "venda", "esparadrapo",
+      "canister", "recolector", "drenaje", "vacutainer", "tubo recolector",
+      "electrodos", "sensor", "extension", "conector"
+    ],
+    "dispositivo_implantable": [
+      "malla", "protesis", "implante", "endoprotesis", "stent", "clip",
+      "valvula", "marcapasos", "bomba", "neuroestimulador"
+    ],
+    "osteosintesis": [
+      "clavo", "placa", "tornillo", "tutor externo", "fijador externo", "barra",
+      "rotula universal", "clavo shanz", "clavo steinmann", "clavo rush",
+      "enclavado", "alambre", "grapas ortopedicas", "tension band",
+      "placa lcdc", "placa dcs", "placa dhs", "placa tfn", "placa lcp",
+      "tornillo canulado", "tornillo dinamico", "pin", "agujas kirchner"
+    ],
+    "insumo_consumible": [
+      "solucion salina", "dextrosa", "lactato ringer", "agua destilada",
+      "alcohol", "yodo", "clorhexidina", "oxigeno", "aire medicinal",
+      "sutura", "hilo de sutura", "liga", "drain"
+    ],
+    "reactivo_diagnostico": [
+      "reactivo", "tira", "prueba rapida", "hemocultivo", "urocultivo",
+      "cultivo", "colorante", "medio de cultivo"
+    ]
+  },
+  "palabras_osteosintesis": [
+    "clavo", "placa", "tornillo", "tutor", "fijador", "barra", "rotula",
+    "shanz", "steinmann", "rush", "enclavado", "enclavijamiento",
+    "osteosintesis", "fijacion externa", "implante ortopedico"
+  ],
+  "palabras_implantable": [
+    "malla", "protesis", "implante", "endoprotesis", "stent",
+    "valvula", "marcapasos", "neuroestimulador"
+  ],
+  "tipo_atencion_fur": {
+    "1": "Atencion inicial de urgencias",
+    "2": "Remision",
+    "3": "Control o seguimiento"
+  },
+  "estado_aseguramiento_fur": {
+    "1": "Asegurado EPS contributivo",
+    "2": "Victima de accidente de transito - ADRES/SOAT",
+    "3": "Evento catastrofico",
+    "4": "No asegurado"
+  },
+  "naturaleza_evento_fur": {
+    "1": "Accidente de transito",
+    "2": "Evento catastrofico",
+    "3": "Accidente de trabajo",
+    "4": "Lesion por tercero"
+  }
+}

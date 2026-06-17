@@ -1,0 +1,53 @@
+{
+  "tolerancia_diferencia_valor": 100,
+  "tolerancia_diferencia_porcentaje": 0.01,
+  "semaforo": {
+    "verde": "Sin inconsistencias",
+    "amarillo": "Diferencia de formato o riesgo controlable con soporte",
+    "amarillo_alto": "Mismo elemento, distinto codigo o dato relevante diferente. Requiere revision",
+    "rojo": "Inconsistencia real. No radicar hasta corregir"
+  },
+  "concepto_final": {
+    "apta": "APTA PARA RADICAR",
+    "apta_obs": "APTA PARA RADICAR CON OBSERVACIONES",
+    "no_radicar": "NO RADICAR HASTA CORREGIR"
+  },
+  "criterios_no_radicar": [
+    "diferencia_valor_mayor_100",
+    "paciente_diferente_entre_documentos",
+    "factura_diferente_en_documentos",
+    "xml_no_corresponde_factura",
+    "medicamento_sin_codigo_cum",
+    "procedimiento_sin_soporte",
+    "error_claro_en_ser",
+    "material_tipo7_sin_soporte"
+  ],
+  "criterios_apta_obs": [
+    "valores_cuadran",
+    "cuv_exitoso",
+    "hallazgos_amarillos_controlables",
+    "diferencia_solo_formato"
+  ],
+  "codigos_soat_cups_conocidos": {
+    "39145": {"cups": "890701", "descripcion": "Consulta de urgencias", "valor_referencia": null},
+    "21102": {"cups": "873312", "descripcion": "Radiografia femur AP y lateral", "valor_referencia": 99900},
+    "39140": {"cups": "890701", "descripcion": "Consulta medica general", "valor_referencia": null},
+    "13001": {"cups": "890301", "descripcion": "Consulta especializada", "valor_referencia": null}
+  },
+  "campos_obligatorios_fur": [
+    "NUM_FACTURA", "documento_victima", "fecha_evento",
+    "naturaleza_evento", "condicion_victima", "numero_siras",
+    "estado_aseguramiento"
+  ],
+  "campos_obligatorios_ser": [
+    "Tipo_de_servicio", "Descripcion", "Cantidad",
+    "Valor_total_facturado", "Valor_total_reclamado", "NUM_FACTURA"
+  ],
+  "regla_codigo_nulo_ser": {
+    "tipo_1_sin_codigo": "ROJO",
+    "tipo_2_sin_codigo": "ROJO",
+    "tipo_5_sin_codigo": "AMARILLO",
+    "tipo_7_sin_codigo": "AMARILLO_ALTO",
+    "tipo_7_sin_soporte_lote": "ROJO"
+  }
+}

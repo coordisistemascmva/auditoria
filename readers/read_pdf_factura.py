@@ -1,0 +1,161 @@
+import re
+from pathlib import Path
+from typing import Optional
+
+
+def read_pdf_factura(filepath: str) -> Optional[dict]:
+    """
+    Lee factura PDF y extrae: numero, total, paciente, pagador.
+    Usa pdfplumber como primera opcion, PyMuPDF como fallback.
+    """
+    result = {
+        'num_factura': None,
+        'total': None,
+        'subtotal': None,
+        'total_con_impuesto': None,
+        'total_a_pagar': None,
+        'paciente_nombre': None,
+        'paciente_doc': None,
+        'pagador': None,
+        'regimen': None,
+        'plan': None,
+        'fecha': None,
+        'texto_completo': '',
+        'error': None
+    }
+
+    fname = Path(filepath).stem
+    m = re.search(r'(FE\d+)', fname, re.IGNORECASE)
+    if m:
+        result['num_factura'] = m.group(1).upper()
+
+    texto = ''
+    try:
+        import pdfplumber
+        with pdfplumber.open(filepath) as pdf:
+            for page in pdf.pages:
+                t = page.extract_text()
+                if t:
+                    texto += t + '\n'
+    except Exception:
+        try:
+            import fitz  # PyMuPDF
+            doc = fitz.open(filepath)
+            for page in doc:
+                texto += page.get_text() + '\n'
+            doc.close()
+        except Exception as e2:
+            result['error'] = str(e2)
+            return result
+
+    result['texto_completo'] = texto
+    result['items'] = _extraer_items_pdf(texto)
+
+    # Extraer numero de factura del texto
+    m_fac = re.search(r'(FE\d{5,8})', texto, re.IGNORECASE)
+    if m_fac:
+        result['num_factura'] = m_fac.group(1).upper()
+
+    # Extraer valores monetarios
+    def extract_amount(pattern: str) -> Optional[float]:
+        m = re.search(pattern, texto, re.IGNORECASE)
+        if m:
+            raw = m.group(1).replace('.', '').replace(',', '.')
+            try:
+                return float(raw)
+            except ValueError:
+                try:
+                    return float(m.group(1).replace(',', ''))
+                except ValueError:
+                    return None
+        return None
+
+    patterns_total = [
+        r'TOTAL\s+A\s+PAGAR[:\s]*\$?\s*([\d.,]+)',
+        r'VALOR\s+TOTAL[:\s]*\$?\s*([\d.,]+)',
+        r'TOTAL[:\s]*\$?\s*([\d.,]+)',
+    ]
+    for pat in patterns_total:
+        val = extract_amount(pat)
+        if val and val > 0:
+            result['total'] = val
+            result['total_a_pagar'] = val
+            break
+
+    subtotal = extract_amount(r'SUBTOTAL[:\s]*\$?\s*([\d.,]+)')
+    if subtotal:
+        result['subtotal'] = subtotal
+
+    # Fecha
+    fecha_m = re.search(r'FECHA[:\s]*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})', texto, re.IGNORECASE)
+    if fecha_m:
+        result['fecha'] = fecha_m.group(1)
+
+    # Pagador / receptor
+    pag_patterns = [
+        r'ADRES', r'EPS\s+\w+', r'POSITIVA', r'SURA', r'COMPENSAR', r'COLSANITAS',
+        r'FONDO\s+\w+', r'ASEGURADORA', r'SEGUROS'
+    ]
+    for pat in pag_patterns:
+        if re.search(pat, texto, re.IGNORECASE):
+            result['pagador'] = re.search(pat, texto, re.IGNORECASE).group(0)
+            break
+
+    # Regimen / plan
+    if re.search(r'PBS|PLAN\s+DE\s+BENEFICIOS', texto, re.IGNORECASE):
+        result['plan'] = 'PBS'
+    elif re.search(r'SOAT|ACCIDENTE\s+DE\s+TRANSITO', texto, re.IGNORECASE):
+        result['plan'] = 'SOAT/ADRES'
+
+    if re.search(r'CONTRIBUTIVO', texto, re.IGNORECASE):
+        result['regimen'] = 'Contributivo'
+    elif re.search(r'SUBSIDIADO', texto, re.IGNORECASE):
+        result['regimen'] = 'Subsidiado'
+    elif re.search(r'ADRES|SOAT', texto, re.IGNORECASE):
+        result['regimen'] = 'ADRES/SOAT'
+
+    return result
+
+
+def _extraer_items_pdf(texto: str) -> list:
+    """
+    Extrae ítems de la factura PDF buscando líneas con código CUM.
+    Patrón CUM colombiano: 5-8 dígitos, guión, 1-2 dígitos.
+    Retorna lista de dicts {codigo, descripcion, cantidad, valor}.
+    """
+    CUM_RE = re.compile(r'\b(\d{5,8}-\d{1,2})\b')
+    items = []
+    seen_codes = set()
+
+    for linea in texto.split('\n'):
+        linea = linea.strip()
+        if not linea:
+            continue
+        matches = CUM_RE.findall(linea)
+        for cum in matches:
+            if cum in seen_codes:
+                continue
+            seen_codes.add(cum)
+            # Números de la línea para extraer cantidad y valor
+            nums_int = []
+            for n in re.findall(r'\b(\d{1,3}(?:\.\d{3})*|\d+)\b', linea):
+                try:
+                    nums_int.append(int(n.replace('.', '')))
+                except ValueError:
+                    pass
+            grandes = sorted([n for n in nums_int if n >= 1000], reverse=True)
+            pequenos = [n for n in nums_int if 0 < n < 500]
+            cantidad = pequenos[0] if pequenos else 0
+            valor = grandes[0] if grandes else 0
+            # Descripción limpia
+            desc = re.sub(r'\b\d{5,8}-\d{1,2}\b', '', linea)
+            desc = re.sub(r'\s{2,}', ' ', desc).strip()
+            items.append({
+                'codigo': cum,
+                'descripcion': desc,
+                'cantidad': cantidad,
+                'valor': valor,
+                'linea_raw': linea
+            })
+
+    return items

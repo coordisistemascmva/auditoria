@@ -1,0 +1,61 @@
+{
+  "Resolucion_2275_2023": {
+    "tema": "RIPS como soporte de la factura electronica de venta en salud",
+    "descripcion": "Establece los datos del Registro Individual de Prestación de Servicios de Salud - RIPS que deben reportar los prestadores de servicios de salud como soporte de la factura electrónica.",
+    "reglas": [
+      "coherencia entre RIPS y FEV",
+      "validacion de servicios",
+      "validacion de medicamentos",
+      "validacion de otros servicios",
+      "campos obligatorios RIPS",
+      "codigos CUPS validos",
+      "valores coherentes entre RIPS y FEV"
+    ]
+  },
+  "Decreto_2423_1996": {
+    "tema": "Manual Tarifario SOAT",
+    "descripcion": "Reglamenta las tarifas para el Seguro Obligatorio de Accidentes de Tránsito (SOAT).",
+    "reglas": [
+      "homologacion SOAT CUPS",
+      "grupo quirurgico",
+      "honorarios",
+      "derechos de sala",
+      "materiales",
+      "valores tarifarios SOAT vigentes"
+    ]
+  },
+  "Decreto_4725_2005": {
+    "tema": "Dispositivos medicos",
+    "descripcion": "Reglamenta el régimen de registros sanitarios, permiso de comercialización y vigilancia sanitaria de los dispositivos médicos para uso humano.",
+    "reglas": [
+      "dispositivos medicos",
+      "implantables",
+      "osteosintesis",
+      "registro sanitario INVIMA obligatorio",
+      "tecnovigilancia",
+      "lote y referencia obligatorios para implantables"
+    ]
+  },
+  "Reglas_ADRES_FUR_SER": {
+    "tema": "Validacion de reclamaciones ADRES/SOAT",
+    "descripcion": "Reglas para la presentación de reclamaciones ante ADRES por eventos de tránsito y eventos catastróficos.",
+    "reglas": [
+      "coherencia FUR SER factura",
+      "material de osteosintesis tipo 7 requiere soporte",
+      "servicios reclamados deben coincidir con factura",
+      "valor reclamado no puede superar valor facturado",
+      "datos de victima y evento obligatorios en FUR",
+      "numero SIRAS obligatorio",
+      "estado aseguramiento coherente"
+    ]
+  },
+  "Resolucion_3047_2008": {
+    "tema": "Anexos tecnicos facturacion",
+    "descripcion": "Codificación de tipos de documento y reglas de facturación en salud.",
+    "reglas": [
+      "tipos de documento identidad validos",
+      "tipos de usuario validos",
+      "codigos de regimen validos"
+    ]
+  }
+}
