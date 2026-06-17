@@ -294,15 +294,62 @@ def validate_medicines_cum(rips_data: dict, ser_data: dict,
                     'norma': 'Res. 2275/2023 / Circ. 022/2023',
                 })
 
-        elif en_rips or (usar_furips2 and en_ser):
-            # Solo en uno: ya cubierto por hallazgo de ausencia, igual se agrega a tabla
+        elif not usar_furips2:
+            # EPS — fila para todo CUM presente en cualquier fuente
             r = rips_cums.get(cum_key, {})
-            s = ser_cums.get(cum_key, {}) if usar_furips2 else {}
+            if en_rips:
+                # Medicamento en RIPS: verde si también está en XML, amarillo si no
+                if xml_disponible and not en_xml:
+                    sem_tabla = 'AMARILLO_ALTO'
+                    # Hallazgo: en RIPS pero no facturado en XML
+                    hallazgos.append({
+                        'id':          f'MED-RXML-{idx:03d}-{num_factura}',
+                        'documento':   'RIPS vs XML',
+                        'campo':       f'CUM {codigo_display} — presente en RIPS pero ausente en XML',
+                        'semaforo':    'AMARILLO_ALTO',
+                        'descripcion': (f'CUM {codigo_display} {label}está en RIPS '
+                                        f'(campo codTecnologiaSalud) pero no aparece en el XML '
+                                        f'de la Factura Electrónica. El medicamento fue dispensado '
+                                        f'pero posiblemente no está incluido en la factura.'),
+                        'recomendacion': (f'Verificar si el CUM {codigo_display} debería facturarse. '
+                                          f'Si fue dispensado, incluir en el XML con el código CUM '
+                                          f'correcto. Posible sub-facturación o código incorrecto.'),
+                        'riesgo_glosa': 'Medio',
+                        'norma': 'Res. 2275/2023 / Res. 4725/2024',
+                    })
+                elif pdf_disponible and not en_pdf:
+                    sem_tabla = 'AMARILLO'
+                else:
+                    sem_tabla = 'VERDE'
+            else:
+                # No en RIPS (solo en XML o PDF): ya hay hallazgo de ausencia crítica
+                sem_tabla = 'ROJO'
+            tabla_medicamentos.append({
+                'num_factura':     num_factura,
+                'codigo_display':  codigo_display,
+                'nombre_rips':     r.get('nombre', 'NO EN RIPS') if en_rips else 'NO EN RIPS',
+                'nombre_ser':      '',
+                'cum_rips':        r.get('codigo', ''),
+                'cum_ser':         '',
+                'cantidad_rips':   r.get('cantidad', 0),
+                'cantidad_ser':    0,
+                'valor_unit_rips': r.get('valor_unit', 0),
+                'valor_unit_ser':  0,
+                'valor_rips':      r.get('valor_total', 0),
+                'valor_ser':       0,
+                'en_pdf':          en_pdf,
+                'en_xml':          en_xml,
+                'semaforo':        sem_tabla,
+            })
+        elif en_rips or en_ser:
+            # ASEGURADORA/ADRES — en exactamente una de las fuentes obligatorias (RIPS o FURIPS2)
+            r = rips_cums.get(cum_key, {})
+            s = ser_cums.get(cum_key, {})
             tabla_medicamentos.append({
                 'num_factura':     num_factura,
                 'codigo_display':  codigo_display,
                 'nombre_rips':     r.get('nombre', 'NO EN RIPS'),
-                'nombre_ser':      s.get('descripcion', 'NO EN FURIPS2') if usar_furips2 else '',
+                'nombre_ser':      s.get('descripcion', 'NO EN FURIPS2'),
                 'cum_rips':        r.get('codigo', ''),
                 'cum_ser':         s.get('codigo', ''),
                 'cantidad_rips':   r.get('cantidad', 0),

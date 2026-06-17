@@ -33,10 +33,16 @@ from reports.generate_text import generate_text
 
 SUBDIR_RIPS   = {'rips'}
 SUBDIR_FURIPS = {'furips', 'fur', 'fur_ips', 'fur ips', 'furips1', 'furips2'}
-SUBDIR_XML    = {'xml', 'fev', 'facturas_xml', 'xml_fev', 'factura electronica'}
+SUBDIR_XML    = {'xml', 'fev', 'facturas_xml', 'xml_fev'}
 SUBDIR_PDF    = {'pdf', 'facturas_pdf', 'facturas pdf', 'factura', 'facturas', 'pdf_facturas'}
 SUBDIR_CUV    = {'cuv', 'cuv_dian', 'cuv dian'}
 SUBDIR_DOCS   = {'documentos'}  # carpeta mixta: XML + RIPS + PDF + CUV
+# Carpeta Factura Electrónica contiene XML + PDF juntos
+SUBDIR_FACTURA_ELEC = {
+    'factura electronica', 'facturas electronicas',
+    'factura electrónica', 'facturas electrónicas',
+    'fe', 'fev xml', 'xml pdf', 'factura_electronica',
+}
 
 
 def _peek_json(archivo: Path) -> str:
@@ -162,6 +168,8 @@ def detectar_archivos(carpeta: str, tipos_incluir: set = None) -> dict:
             tipos_subdir = {'cuv'}
         elif sname in SUBDIR_DOCS:
             tipos_subdir = {'rips', 'cuv', 'xml', 'pdf'}
+        elif sname in SUBDIR_FACTURA_ELEC:
+            tipos_subdir = {'xml', 'pdf'}
 
         if tipos_subdir is None:
             # Subcarpeta no reconocida — escanear todos los tipos
@@ -189,7 +197,8 @@ def detectar_entidades(carpeta_raiz: str) -> list:
     if not raiz.exists():
         return []
 
-    DIRS_SISTEMA = SUBDIR_RIPS | SUBDIR_FURIPS | SUBDIR_XML | SUBDIR_PDF | SUBDIR_CUV | SUBDIR_DOCS
+    DIRS_SISTEMA = (SUBDIR_RIPS | SUBDIR_FURIPS | SUBDIR_XML | SUBDIR_PDF |
+                    SUBDIR_CUV | SUBDIR_DOCS | SUBDIR_FACTURA_ELEC)
 
     entidades = []
     for subdir in sorted(raiz.iterdir()):

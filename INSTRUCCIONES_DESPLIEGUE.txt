@@ -1,0 +1,151 @@
+===============================================================
+  CMVA AUDITORIA PRE-RADICACION — INSTRUCCIONES DE DESPLIEGUE
+  Centro Medico Valle de Atriz
+  Version 1.0.0
+===============================================================
+
+
+========================================
+1. ACTUALIZAR GITHUB CON VERSION VERIFICADA
+========================================
+
+Requisitos: tener Git instalado y acceso al repositorio
+  https://github.com/coordisistemascmva/auditoria.git
+
+Pasos:
+
+1.1  Abrir "Git Bash" o "PowerShell" en la carpeta del proyecto:
+     C:\Users\usuario\Downloads\CMVA-SOFTWARE\Nombre del proyecto
+
+1.2  Ver el estado actual (que archivos cambiaron):
+     > git status
+
+1.3  Agregar todos los cambios al area de preparacion:
+     > git add auditor.py
+     > git add validators/validate_medicines_cum.py
+     > git add readers/read_pdf_factura.py
+     (o para agregar todos a la vez: git add -A)
+
+1.4  Crear el commit con descripcion del cambio:
+     > git commit -m "fix: corregir ROJO masivo en Medicamentos_CUM para EPS y parseo de PDF"
+
+1.5  Subir los cambios al repositorio remoto:
+     > git push origin main
+
+1.6  Crear etiqueta de version verificada (tag):
+     > git tag -a v1.0.1 -m "Version verificada con EMSSANAR — bugs Medicamentos_CUM y Cruce_Valores corregidos"
+     > git push origin v1.0.1
+
+1.7  Verificar en GitHub:
+     Abrir https://github.com/coordisistemascmva/auditoria.git
+     Confirmar que aparece el nuevo commit y el tag v1.0.1
+
+NOTA DE SEGURIDAD: El token de acceso (PAT) NO debe guardarse en
+el codigo. Si Git pide usuario/clave al hacer push, ingresar:
+  Usuario: coordisistemascmva
+  Clave:   (el token Personal Access Token generado en GitHub)
+
+
+========================================
+2. INSTALAR EN OTRO COMPUTADOR
+========================================
+
+Requisitos del sistema:
+  - Windows 10 u 11 (64 bits)
+  - Conexion a internet (solo para la instalacion inicial)
+  - Acceso a la carpeta de red Z:\SISTEMAS\ (si aplica)
+
+--- PASO A: Instalar Python ---
+
+A1. Ir a https://www.python.org/downloads/
+    Descargar Python 3.11 o superior (ej. Python 3.11.9)
+
+A2. Ejecutar el instalador.
+    IMPORTANTE: marcar la casilla "Add Python to PATH" antes de instalar.
+
+A3. Verificar instalacion abriendo CMD o PowerShell:
+    > python --version
+    Debe mostrar: Python 3.11.x
+
+--- PASO B: Copiar el proyecto ---
+
+B1. Copiar la carpeta completa del proyecto al equipo destino.
+    Puede ser por USB, red, o descargando desde GitHub:
+    > git clone https://github.com/coordisistemascmva/auditoria.git
+    O descargando el ZIP desde GitHub > Code > Download ZIP
+
+B2. Descomprimir si se descargo como ZIP.
+
+--- PASO C: Instalar dependencias ---
+
+C1. Abrir CMD o PowerShell en la carpeta del proyecto.
+
+C2. Ejecutar:
+    > pip install -r requirements.txt
+
+    Esto instala automaticamente:
+      - openpyxl    (generacion de Excel)
+      - python-docx (generacion de Word)
+      - pdfplumber  (lectura de PDF)
+      - PyMuPDF     (lectura de PDF alternativo)
+      - lxml        (lectura de XML)
+      - rapidfuzz   (comparacion de nombres)
+
+C3. Esperar a que termine. Debe mostrar "Successfully installed..."
+
+--- PASO D: Ejecutar la aplicacion ---
+
+D1. Hacer doble clic en el archivo:
+    instalar_y_ejecutar.bat
+    (este archivo instala dependencias y abre la app automaticamente)
+
+    O desde CMD/PowerShell:
+    > python ui.py
+
+D2. La ventana de auditoria debe abrirse.
+
+--- PASO E: Verificar acceso a red (si aplica) ---
+
+E1. Confirmar que la unidad Z: esta mapeada correctamente:
+    Z:\SISTEMAS\1. INGENIERA LUISA\
+
+E2. En la aplicacion, usar el boton "Examinar" para navegar
+    a la carpeta de la entidad a auditar.
+
+--- Solucion de problemas comunes ---
+
+Error "python no se reconoce":
+  → Python no quedo en el PATH. Reinstalar marcando "Add to PATH".
+
+Error "No module named 'openpyxl'" (u otra libreria):
+  → Ejecutar nuevamente: pip install -r requirements.txt
+
+Error al abrir PDF / XML:
+  → Verificar que el archivo no este abierto en otro programa.
+
+La app no abre (ventana negra que cierra rapido):
+  → Abrir CMD, ir a la carpeta del proyecto y ejecutar:
+    python ui.py
+    Leer el error que aparece en pantalla.
+
+
+========================================
+3. MANUAL DE USUARIO
+========================================
+
+(En preparacion — se entregara en documento separado)
+
+Contenido previsto:
+  - Descripcion general del flujo de auditoria
+  - Como seleccionar carpeta y tipo de entidad
+  - Interpretacion de semaforos (VERDE / AMARILLO / ROJO)
+  - Lectura del informe Excel: hojas y columnas
+  - Lectura del informe Word y TXT
+  - Tipos de hallazgos y recomendaciones
+  - Preguntas frecuentes
+
+
+===============================================================
+  Soporte tecnico: coordisistemascmva@gmail.com
+  Repositorio:     https://github.com/coordisistemascmva/auditoria
+===============================================================

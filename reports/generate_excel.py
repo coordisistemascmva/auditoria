@@ -104,13 +104,8 @@ def _calcular_estadisticas(resultados: list) -> dict:
         if sem == 'ROJO':
             valor_bloqueado += val
         elif sem in ('AMARILLO_ALTO', 'AMARILLO'):
-            # Suma valor de ítems con hallazgo no-verde
-            for h in res.get('todos_hallazgos', []):
-                hval = h.get('valor', 0) or 0
-                try:
-                    valor_riesgo += float(hval)
-                except (TypeError, ValueError):
-                    pass
+            # Valor de la factura entera está en riesgo de glosa
+            valor_riesgo += val
 
     return {
         'total': total,
@@ -161,7 +156,7 @@ def generate_excel(resultados: list, output_path: str,
     _sheet_cruce_valores(wb, resultados)
     _sheet_cups_soat(wb, resultados)
     _sheet_manual_consulta(wb, resultados)
-    _sheet_medicamentos(wb, resultados)
+    _sheet_medicamentos(wb, resultados, tipo_entidad)
     _sheet_dispositivos(wb, resultados)
     _sheet_fur(wb, resultados)
     _sheet_ser(wb, resultados)
@@ -315,14 +310,19 @@ def _sheet_dashboard(wb, resultados, stats, entidades_resumen=None,
                    key=lambda r: (ORDEN_SEM.get(r.get('semaforo_global', 'VERDE'), 9),
                                   -(float(r.get('valores', {}).get('RIPS') or 0))))
 
+    _es_eps = tipo_entidad in ('EPS_CONTRATADA', 'EPS_SIN_CONTRATO')
+
     for row_num, res in enumerate(orden, data_start):
         sem = res.get('semaforo_global', 'VERDE')
         todos = res.get('todos_hallazgos', [])
         rojos = sum(1 for h in todos if h.get('semaforo') == 'ROJO')
         amarillos = sum(1 for h in todos if h.get('semaforo') in ('AMARILLO', 'AMARILLO_ALTO'))
         docs = res.get('documentos_detectados', {})
-        docs_ok = sum(1 for v in docs.values() if v)
-        docs_total = len(docs)
+        # Para EPS, FUR y SER no aplican — excluirlos del conteo
+        docs_filtrados = {k: v for k, v in docs.items()
+                          if not (_es_eps and k in ('fur', 'ser'))}
+        docs_ok = sum(1 for v in docs_filtrados.values() if v)
+        docs_total = len(docs_filtrados)
         v = res.get('valores', {})
         valor = v.get('RIPS') or v.get('XML/FEV') or v.get('SER') or 0
         acciones = '; '.join(
@@ -437,7 +437,7 @@ def _sheet_plan_consolidado(wb, resultados):
     ws.freeze_panes = 'A2'
 
     cols = ['Prioridad', 'Entidad', 'Factura', 'Semáforo', 'Campo / Hallazgo',
-            'Descripción', 'Acción Requerida', 'Valor en Riesgo',
+            'Descripción', 'Acción Requerida', 'Valor Factura en Riesgo',
             'Norma Asociada', 'Responsable', 'Estado']
     _write_header_row(ws, cols)
 
@@ -458,6 +458,18 @@ def _sheet_plan_consolidado(wb, resultados):
                 continue
             v = res.get('valores', {})
             val_factura = v.get('RIPS') or v.get('XML/FEV') or v.get('SER') or 0
+            try:
+                val_factura = float(val_factura or 0)
+            except (TypeError, ValueError):
+                val_factura = 0
+            # Valor en riesgo = valor de la factura completa (si no se corrige, la factura se glosa)
+            # ROJO / AMARILLO_ALTO → 100% del valor; AMARILLO → 30% (riesgo parcial)
+            if sem == 'ROJO':
+                valor_riesgo_fila = val_factura
+            elif sem == 'AMARILLO_ALTO':
+                valor_riesgo_fila = val_factura
+            else:  # AMARILLO
+                valor_riesgo_fila = round(val_factura * 0.30, 0)
             filas.append({
                 'sem': sem,
                 'entidad': entidad,
@@ -465,7 +477,7 @@ def _sheet_plan_consolidado(wb, resultados):
                 'campo': h.get('campo', ''),
                 'descripcion': h.get('descripcion', ''),
                 'recomendacion': h.get('recomendacion', ''),
-                'valor': h.get('valor', 0) or 0,
+                'valor_riesgo': valor_riesgo_fila,
                 'norma': h.get('norma', 'Res. 2275/2023'),
                 'val_factura': val_factura,
             })
@@ -482,7 +494,7 @@ def _sheet_plan_consolidado(wb, resultados):
             f['campo'],
             f['descripcion'],
             f['recomendacion'],
-            f['valor'],
+            f['valor_riesgo'],
             f['norma'],
             'Auditor de cuentas',
             'Pendiente'
@@ -754,17 +766,25 @@ def _sheet_manual_consulta(wb, resultados):
 # HOJA: MEDICAMENTOS / CUM
 # ---------------------------------------------------------------------------
 
-def _sheet_medicamentos(wb, resultados):
+def _sheet_medicamentos(wb, resultados, tipo_entidad: str = ''):
     ws = wb.create_sheet('Medicamentos_CUM')
     ws.freeze_panes = 'A2'
 
-    # Columnas según normativa: Res. 2275/2023 RIPS y Circular ADRES 003/2026 FURIPS2
-    cols = ['Entidad', 'Factura', 'Medicamento (RIPS)', 'Medicamento (FURIPS2)',
-            'CUM RIPS', 'CUM FURIPS2',
-            'Cant. RIPS (total fac.)', 'Cant. FURIPS2 (campo 6)',
-            'V.Unit RIPS (vrUnitMed.)', 'V.Unit FURIPS2 (campo 7)',
-            'Valor Total RIPS', 'Valor Total FURIPS2 (campo 9)',
-            'Semáforo', 'Observación']
+    es_eps = tipo_entidad in ('EPS_CONTRATADA', 'EPS_SIN_CONTRATO')
+
+    if es_eps:
+        cols = ['Entidad', 'Factura', 'Medicamento (RIPS)',
+                'CUM RIPS',
+                'Cant. RIPS', 'V.Unit RIPS', 'Valor Total RIPS',
+                'En XML', 'En Factura PDF',
+                'Semáforo', 'Observación']
+    else:
+        cols = ['Entidad', 'Factura', 'Medicamento (RIPS)', 'Medicamento (FURIPS2)',
+                'CUM RIPS', 'CUM FURIPS2',
+                'Cant. RIPS (total fac.)', 'Cant. FURIPS2 (campo 6)',
+                'V.Unit RIPS (vrUnitMed.)', 'V.Unit FURIPS2 (campo 7)',
+                'Valor Total RIPS', 'Valor Total FURIPS2 (campo 9)',
+                'Semáforo', 'Observación']
     _write_header_row(ws, cols)
 
     row_num = 2
@@ -773,36 +793,72 @@ def _sheet_medicamentos(wb, resultados):
         entidad = res.get('entidad', '')
         for med in tabla:
             sem = med.get('semaforo', 'VERDE')
-            row_data = [
-                entidad,
-                res.get('num_factura', ''),
-                med.get('nombre_rips', ''),
-                med.get('nombre_ser', ''),
-                med.get('cum_rips', ''),
-                med.get('cum_ser', ''),
-                med.get('cantidad_rips', 0) or 0,
-                med.get('cantidad_ser', 0) or 0,
-                med.get('valor_unit_rips', 0) or 0,
-                med.get('valor_unit_ser', 0) or 0,
-                med.get('valor_rips', 0) or 0,
-                med.get('valor_ser', 0) or 0,
-                sem, ''
-            ]
+
+            if es_eps:
+                en_xml = med.get('en_xml')
+                en_pdf = med.get('en_pdf')
+                en_rips = bool(med.get('cum_rips'))
+                if sem == 'ROJO' and not en_rips:
+                    obs = 'CUM facturado en XML/PDF pero no documentado en RIPS'
+                elif sem == 'AMARILLO_ALTO':
+                    obs = 'CUM en RIPS pero ausente en XML — verificar si debe facturarse'
+                elif sem == 'AMARILLO' and not en_pdf:
+                    obs = 'CUM en RIPS y XML pero ausente en Factura PDF'
+                else:
+                    obs = ''
+                row_data = [
+                    entidad,
+                    res.get('num_factura', ''),
+                    med.get('nombre_rips', ''),
+                    med.get('cum_rips', ''),
+                    med.get('cantidad_rips', 0) or 0,
+                    med.get('valor_unit_rips', 0) or 0,
+                    med.get('valor_rips', 0) or 0,
+                    '✓' if en_xml else '✗',
+                    '✓' if en_pdf else '✗',
+                    sem, obs
+                ]
+                col_sem = 10
+                cols_moneda = (6, 7)
+                cols_centro = (5, 8, 9)
+            else:
+                row_data = [
+                    entidad,
+                    res.get('num_factura', ''),
+                    med.get('nombre_rips', ''),
+                    med.get('nombre_ser', ''),
+                    med.get('cum_rips', ''),
+                    med.get('cum_ser', ''),
+                    med.get('cantidad_rips', 0) or 0,
+                    med.get('cantidad_ser', 0) or 0,
+                    med.get('valor_unit_rips', 0) or 0,
+                    med.get('valor_unit_ser', 0) or 0,
+                    med.get('valor_rips', 0) or 0,
+                    med.get('valor_ser', 0) or 0,
+                    sem, ''
+                ]
+                col_sem = 13
+                cols_moneda = (9, 10, 11, 12)
+                cols_centro = (7, 8)
+
             for col_num, val in enumerate(row_data, 1):
                 cell = ws.cell(row=row_num, column=col_num, value=val)
                 cell.alignment = _wrap()
                 cell.border = _thin_border()
-                if col_num == 13:
+                if col_num == col_sem:
                     cell.fill = _semaforo_fill(sem)
                     cell.alignment = _center()
-                if col_num in (9, 10, 11, 12):
+                if col_num in cols_moneda:
                     cell.number_format = '$#,##0'
-                if col_num in (7, 8):
+                if col_num in cols_centro:
                     cell.alignment = _center()
             row_num += 1
 
-    anchos_med = [20, 12, 32, 32, 14, 14, 14, 14, 18, 18, 18, 18, 14, 30]
-    for i, w in enumerate(anchos_med, 1):
+    if es_eps:
+        anchos = [20, 12, 36, 16, 12, 18, 18, 10, 12, 14, 30]
+    else:
+        anchos = [20, 12, 32, 32, 14, 14, 14, 14, 18, 18, 18, 18, 14, 30]
+    for i, w in enumerate(anchos, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
 
     _auto_width(ws)
@@ -901,8 +957,11 @@ def _sheet_fur(wb, resultados):
     ESTADO = {'1': 'EPS Contributivo', '2': 'ADRES/SOAT',
               '3': 'Evento catastrófico', '4': 'No asegurado'}
 
-    for r_num, res in enumerate(resultados, 2):
+    r_num = 2
+    for res in resultados:
         fur = res.get('fur', {}).get('datos_fur', {}) or {}
+        if not fur:
+            continue  # EPS o factura sin FUR — no escribir fila vacía
         sem = res.get('fur', {}).get('semaforo', 'N/D')
         row_data = [
             res.get('num_factura', ''), sem,
@@ -925,6 +984,7 @@ def _sheet_fur(wb, resultados):
                 cell.alignment = _center()
             if col_num in (15, 16):
                 cell.number_format = '$#,##0'
+        r_num += 1
 
     _auto_width(ws)
 

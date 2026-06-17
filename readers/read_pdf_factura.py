@@ -57,17 +57,35 @@ def read_pdf_factura(filepath: str) -> Optional[dict]:
         result['num_factura'] = m_fac.group(1).upper()
 
     # Extraer valores monetarios
+    def _parse_amount(raw: str) -> Optional[float]:
+        """Detecta formato colombiano (1.234,56) o anglosajón (1,234.56) y convierte."""
+        raw = raw.strip()
+        if not raw:
+            return None
+        last_dot   = raw.rfind('.')
+        last_comma = raw.rfind(',')
+        if last_dot > last_comma:
+            # Formato anglosajón: 609,824.00 — coma=miles, punto=decimal
+            cleaned = raw.replace(',', '')
+        elif last_comma > last_dot:
+            # Formato colombiano: 609.824,00 — punto=miles, coma=decimal
+            cleaned = raw.replace('.', '').replace(',', '.')
+        elif last_dot >= 0:
+            # Solo puntos: determinar si es miles (3 dígitos tras último punto)
+            after = raw[last_dot + 1:]
+            cleaned = raw.replace('.', '') if len(after) == 3 else raw
+        else:
+            # Solo comas o ninguno
+            cleaned = raw.replace(',', '')
+        try:
+            return float(cleaned)
+        except ValueError:
+            return None
+
     def extract_amount(pattern: str) -> Optional[float]:
         m = re.search(pattern, texto, re.IGNORECASE)
         if m:
-            raw = m.group(1).replace('.', '').replace(',', '.')
-            try:
-                return float(raw)
-            except ValueError:
-                try:
-                    return float(m.group(1).replace(',', ''))
-                except ValueError:
-                    return None
+            return _parse_amount(m.group(1))
         return None
 
     patterns_total = [
